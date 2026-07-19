@@ -1,0 +1,9 @@
+[
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "FULL",
+    "id": "ALLOW1",
+    "origin": "https://allowed.example"
+  }
+]

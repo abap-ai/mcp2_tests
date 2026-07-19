@@ -1,0 +1,8 @@
+{
+  "name": "ZMCP2_ORIGINS",
+  "skip_initial": false,
+  "type": "TABU",
+  "where": [
+    "AREA = 'TEST'"
+  ]
+}

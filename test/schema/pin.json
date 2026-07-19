@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+  "commit": "26897cc322f356487da89113451bd16b520b9288",
+  "retrievedAt": "2026-07-19",
+  "files": {
+    "2025-03-26/schema.json": "e720669548c8100a4282c49e580efd6ddf7f28899ea786fc8db251dbdb356131",
+    "2025-06-18/schema.json": "b3db8f1ca839bc5171ceb4ba013fdf240c5a8a13d4653bb1bdf21f94677aa220",
+    "2025-11-25/schema.json": "7b2d96fd95efd2216aa953606b83f5a740ddeaa5ebd3a5d27b45a8296545a118",
+    "draft/schema.json": "9281c4890630e2d1e61792fa23b4084c4ea360cd58519610cd050545ab7b8708"
+  },
+  "extensions": {
+    "io.modelcontextprotocol/tasks": {
+      "repository": "https://github.com/modelcontextprotocol/ext-tasks",
+      "commit": "2c1425d9a288b9b1f489430fe1e00bb392b47e48",
+      "files": {
+        "tasks-draft/schema.json": "b17cb4a2534379c214b17770bd5d3d54f69fde16a953bfb542c58235a61274bb"
+      }
+    }
+  }
+}

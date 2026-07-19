@@ -1,0 +1,32 @@
+[
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "FULL",
+    "class": "ZCL_MCP2_TEST_FULL"
+  },
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "MINIMAL",
+    "class": "ZCL_MCP2_TEST_MINIMAL"
+  },
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "SCHEMAS",
+    "class": "ZCL_MCP2_TEST_SCHEMAS"
+  },
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "ALLOWED",
+    "class": "ZCL_MCP2_TEST_AUTH"
+  },
+  {
+    "client": "001",
+    "area": "TEST",
+    "server": "DENIED",
+    "class": "ZCL_MCP2_TEST_AUTH"
+  }
+]
