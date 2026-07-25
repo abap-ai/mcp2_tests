@@ -653,15 +653,15 @@ describe("Raw HTTP protocol — legacy era", () => {
 });
 
 describe("Raw HTTP protocol — modern demo-basic header mirroring", () => {
-    test("echo tool call mirrors Mcp-Param-Message header back as message", async () => {
+    test("echo_sep2243_mirror mirrors Mcp-Param-Message header back as message", async () => {
         const body = modernRequest("dm1", "tools/call", {
-            name: "echo",
+            name: "echo_sep2243_mirror",
             arguments: { message: "from header test" },
         });
         const resp = await post(demoBasicPath, body, {
             ...baseModernHeaders,
             "Mcp-Method": "tools/call",
-            "Mcp-Name": "echo",
+            "Mcp-Name": "echo_sep2243_mirror",
             "Mcp-Param-Message": "from header test",
         });
         expect(resp.status).toBe(200);
@@ -671,16 +671,48 @@ describe("Raw HTTP protocol — modern demo-basic header mirroring", () => {
         expect(content[0].text).toBe("from header test");
     });
 
-    test("echo tool with message arg but without Mcp-Param-Message header returns -32020", async () => {
-        const body = modernRequest("dm2", "tools/call", { name: "echo", arguments: { message: "header-required-test" } });
+    test("echo_sep2243_mirror with message arg but without Mcp-Param-Message header returns -32020", async () => {
+        const body = modernRequest("dm2", "tools/call", {
+            name: "echo_sep2243_mirror",
+            arguments: { message: "header-required-test" },
+        });
+        const resp = await post(demoBasicPath, body, {
+            ...baseModernHeaders,
+            "Mcp-Method": "tools/call",
+            "Mcp-Name": "echo_sep2243_mirror",
+        });
+        expect(resp.status).toBe(400);
+        const parsed = await parseJsonRpc(resp);
+        expect(rpcError(parsed).code).toBe(-32020);
+    });
+
+    // The counterpart guard: plain echo declares no x-mcp-header, so a client
+    // that has not implemented SEP-2243 mirroring can still call it. Keeping
+    // the annotation off this tool is deliberate — see docs/Tools.md.
+    test("plain echo needs no Mcp-Param-* header", async () => {
+        const body = modernRequest("dm3", "tools/call", { name: "echo", arguments: { message: "no headers here" } });
         const resp = await post(demoBasicPath, body, {
             ...baseModernHeaders,
             "Mcp-Method": "tools/call",
             "Mcp-Name": "echo",
         });
-        expect(resp.status).toBe(400);
-        const parsed = await parseJsonRpc(resp);
-        expect(rpcError(parsed).code).toBe(-32020);
+        expect(resp.status).toBe(200);
+        const result = rpcResult(await parseJsonRpc(resp));
+        const content = result["content"] as Array<{ type: string; text: string }>;
+        expect(content[0].text).toBe("no headers here");
+    });
+
+    test("demo-basic tools/list annotates only echo_sep2243_mirror with x-mcp-header", async () => {
+        const resp = await post(demoBasicPath, modernRequest("dm4", "tools/list", {}), {
+            ...baseModernHeaders,
+            "Mcp-Method": "tools/list",
+        });
+        const result = rpcResult(await parseJsonRpc(resp));
+        const tools = result["tools"] as Array<{ name: string; inputSchema: { properties?: Record<string, Record<string, unknown>> } }>;
+        const annotated = tools
+            .filter(t => Object.values(t.inputSchema.properties ?? {}).some(p => "x-mcp-header" in p))
+            .map(t => t.name);
+        expect(annotated).toEqual(["echo_sep2243_mirror"]);
     });
 });
 

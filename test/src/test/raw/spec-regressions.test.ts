@@ -146,6 +146,34 @@ describe("Spec regressions — modern Tasks extension", () => {
         expect(rpcResult(await parseJsonRpc(response))["taskId"]).toBe(taskId);
     });
 
+    // The ext-tasks spec makes Mcp-Name a client MUST on tasks/* for routing
+    // affinity, but puts no rejection duty on the server, and the core "required
+    // standard header" rule covers tools/call, prompts/get and resources/read
+    // only. mcp2 keeps task state in ZMCP2_TASKS, so any app server can answer
+    // any tasks/* request: an absent header is accepted, a wrong one is not.
+    test("tasks/get without Mcp-Name is accepted", async () => {
+        const taskId = await createModernTask("task_working", "no-name-hdr-create");
+        const body = modernRequest("no-name-hdr-get", "tasks/get", { taskId }, modernMetaWithTasks());
+        const response = await post(fullPath, body, {
+            ...baseModernHeaders,
+            "Mcp-Method": "tasks/get",
+        });
+        expect(response.status).toBe(200);
+        expect(rpcResult(await parseJsonRpc(response))["taskId"]).toBe(taskId);
+    });
+
+    test("tasks/get with a mismatched Mcp-Name is still rejected", async () => {
+        const taskId = await createModernTask("task_working", "bad-name-hdr-create");
+        const body = modernRequest("bad-name-hdr-get", "tasks/get", { taskId }, modernMetaWithTasks());
+        const response = await post(fullPath, body, {
+            ...baseModernHeaders,
+            "Mcp-Method": "tasks/get",
+            "Mcp-Name": "00000000000000000000000000000000",
+        });
+        expect(response.status).toBe(400);
+        expect(rpcError(await parseJsonRpc(response)).code).toBe(-32020);
+    });
+
     test("a tool-level isError result completes rather than fails a modern task", async () => {
         const taskId = await createModernTask("task_error_result", "task-error-create");
         const task = await getModernTask(taskId, "task-error-get");
