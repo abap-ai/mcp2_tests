@@ -281,11 +281,12 @@ describe("Raw HTTP protocol — server/discover", () => {
         });
         expect(resp.status).toBe(200);
         const result = rpcResult(await parseJsonRpc(resp));
-        // Top-level serverInfo: kept alongside the new _meta location (see
-        // the "... (via _meta)" tests below) for compatibility with every
-        // currently published SDK, whose bundled DiscoverResultSchema still
-        // requires it. Legacy initialize (below) is unaffected either way.
-        const serverInfo = result["serverInfo"] as Record<string, string>;
+        // Identity lives in _meta only (see the "... (via _meta)" tests below);
+        // the 2026-07-16 schema change removed it from the discover body.
+        // Legacy initialize (below) keeps its top-level serverInfo.
+        expect(result).not.toHaveProperty("serverInfo");
+        const meta = result["_meta"] as Record<string, unknown>;
+        const serverInfo = meta["io.modelcontextprotocol/serverInfo"] as Record<string, string>;
         expect(serverInfo["title"]).toBe("MCP2 Full Test Server");
         expect(serverInfo["description"]).toBe("Exercises every SDK entry point end-to-end.");
         expect(serverInfo["websiteUrl"]).toBe("https://example.com/mcp2");
@@ -326,15 +327,10 @@ describe("Raw HTTP protocol — server/discover", () => {
     });
 
     // The following three serverInfo checks read _meta directly over raw HTTP,
-    // supplementing the SDK-based checks in modern/discover.test.ts (which
-    // still assert client.getServerVersion(), fed by the top-level serverInfo
-    // field the SDK's own bundled DiscoverResultSchema requires). The server
-    // deliberately emits serverInfo in both places: top-level for every
-    // currently published SDK (through 2.0.0-beta.4, all pre-dating the
-    // 2026-07-16 schema change), and _meta["io.modelcontextprotocol/serverInfo"]
-    // for spec conformance with the current draft. These tests cover the
-    // latter until a released SDK reads serverInfo from _meta for the modern
-    // era and the top-level field can be dropped.
+    // supplementing the SDK-based checks in modern/discover.test.ts (which go
+    // through client.getServerVersion(); since 2.0.0-beta.5 the SDK feeds that
+    // from _meta["io.modelcontextprotocol/serverInfo"] too). The modern era has
+    // exactly one identity location — the discover body carries none.
     test("modern discover serverInfo has name and version (via _meta)", async () => {
         const body = modernRequest("d6", "server/discover");
         const resp = await post(demoBasicPath, body, {

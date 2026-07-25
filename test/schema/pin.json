@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
-  "commit": "26897cc322f356487da89113451bd16b520b9288",
-  "retrievedAt": "2026-07-19",
+  "commit": "7634684382c3d14cf7e9f14073fe40a2d8ace3fa",
+  "retrievedAt": "2026-07-25",
   "files": {
     "2025-03-26/schema.json": "e720669548c8100a4282c49e580efd6ddf7f28899ea786fc8db251dbdb356131",
     "2025-06-18/schema.json": "b3db8f1ca839bc5171ceb4ba013fdf240c5a8a13d4653bb1bdf21f94677aa220",

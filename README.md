@@ -110,27 +110,24 @@ negotiated by an earlier `initialize` request.
 ## SDK versus raw HTTP coverage
 
 The test project pins the v2 TypeScript SDK packages to the exact published
-`2.0.0-beta.4` release; the v1 alias remains for legacy compatibility coverage.
+`2.0.0-beta.5` release; the v1 alias remains for legacy compatibility coverage.
 The modern and legacy suites use the SDK for ordinary tools, resources, prompts,
 completion, discovery, and elicitation flows. Raw HTTP remains intentional for
 transport headers, HTTP status codes, malformed JSON-RPC nodes, media types,
 exact result metadata, and legacy/modern wire-shape checks.
 
-Modern Tasks also remain raw: beta.3's 2026 wire registry does not expose
+Modern Tasks also remain raw: the 2026 wire registry does not expose
 `tasks/get`, `tasks/update`, or `tasks/cancel`, and its exported task schemas are
 the deprecated 2025 vocabulary rather than SEP-2663's flat task results. This
 prevents the beta SDK from masking Tasks interoperability defects until it adds
-the extension surface (confirmed still unimplemented as of `2.0.0-beta.4`; see
+the extension surface (confirmed still unimplemented as of `2.0.0-beta.5`; see
 [modelcontextprotocol/typescript-sdk#2189](https://github.com/modelcontextprotocol/typescript-sdk/issues/2189)).
 
-Modern `serverInfo` is checked in **both** places the server writes it. The 2026-07-28 draft
-moved `serverInfo` out of the top-level `DiscoverResult` and into every modern result's `_meta`
-under `io.modelcontextprotocol/serverInfo` (schema change merged 2026-07-16, three days after
-`2.0.0-beta.4` shipped) — but every currently published SDK release, including `2.0.0-beta.4`,
-bundles a `DiscoverResultSchema` that still requires the old top-level field, and fails
-`client.connect()`'s version-negotiation probe outright if it's missing (not just a stale
-`getServerVersion()` — the whole modern SDK connection breaks). The server therefore writes
-`serverInfo` top-level (discover only, for every current SDK) *and* in `_meta` (every modern
-result, spec-current). `modern/discover.test.ts` keeps asserting the top-level field via the SDK;
-the `... (via _meta)` tests in `raw/http.test.ts` cover the new location until a released SDK
-reads it for the modern era, at which point the top-level write can be dropped.
+Modern `serverInfo` is checked in `_meta` only. The 2026-07-28 draft moved it out of the
+top-level `DiscoverResult` and into every modern result's `_meta` under
+`io.modelcontextprotocol/serverInfo` (schema change merged 2026-07-16); `2.0.0-beta.5` follows
+that shape in both directions, so `modern/discover.test.ts` exercises it through the SDK
+(`client.getServerVersion()`, now fed from `_meta`) and the `... (via _meta)` tests in
+`raw/http.test.ts` assert the wire directly. The raw discover test also asserts that no
+top-level `serverInfo` remains. Legacy `initialize` keeps its top-level field and is covered
+separately in `raw/coverage.test.ts`.
