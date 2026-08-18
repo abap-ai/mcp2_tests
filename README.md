@@ -1,3 +1,5 @@
+[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/abap-ai-mcp2-tests-badge.png)](https://mseep.ai/app/abap-ai-mcp2-tests)
+
 # mcp2_tests
 
 Integration test bed for the [`mcp2`](../mcp2) ABAP MCP Server SDK: ABAP test servers
